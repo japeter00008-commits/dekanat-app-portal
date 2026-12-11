@@ -1,0 +1,47 @@
+<div class="head-row">
+  <h1>{{title}}</h1>
+  {{#if isStudent}}<a class="btn" href="/murojaat/new">+ Navbat olish</a>{{/if}}
+</div>
+
+<form class="card row" method="get" action="/murojaat">
+  <div style="min-width:200px">
+    <select name="status">
+      <option value="">Barcha holatlar</option>
+      {{#each statuslar}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </div>
+  <button class="btn ghost">Saralash</button>
+</form>
+
+<div class="card scroll">
+  {{#if rows.length}}
+  <table>
+    <thead>
+      <tr>
+        <th>№</th><th>Berilgan</th>
+        {{#if showStudent}}<th>Talaba</th>{{/if}}
+        {{#if showXodim}}<th>Xodim</th>{{/if}}
+        <th>Bo'lim · mavzu</th><th>Format</th><th>Qabul vaqti</th><th>Navbat</th><th>Holat</th><th>Baho</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each rows}}
+      <tr>
+        <td><a href="/murojaat/{{id}}">{{id}}</a></td>
+        <td>{{vaqt created_at}}</td>
+        {{#if @root.showStudent}}<td>{{student_fio}}{{#if student_guruh}} <span class="muted">({{student_guruh}})</span>{{/if}}</td>{{/if}}
+        {{#if @root.showXodim}}<td>{{xodim_fio}}<br><span class="muted">{{lavozim_nomi}}</span></td>{{/if}}
+        <td>{{bolim_nomi}} · {{tur_nomi}}</td>
+        <td>{{formatNom format}}</td>
+        <td>{{#if slot_sana}}{{sana slot_sana}} {{time slot_boshlanish}}–{{time slot_tugash}}{{else}}—{{/if}}</td>
+        <td>{{or navbat_raqami "—"}}</td>
+        <td><span class="badge {{holatClass status}}">{{holatNom status}}</span></td>
+        <td>{{#if baho}}{{stars baho}}{{else}}—{{/if}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Murojaatlar yo'q.</p>
+  {{/if}}
+</div>

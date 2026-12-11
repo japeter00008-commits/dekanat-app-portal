@@ -1,0 +1,63 @@
+<div class="head-row">
+  <h1>{{title}}</h1>
+  {{#if isStudent}}<a class="btn" href="/report_problem/yangi">+ Muammo yuborish</a>{{/if}}
+</div>
+
+{{#if noBolim}}
+<div class="card" style="border-color:var(--danger)">
+  <b>Sizga hali bo'lim biriktirilmagan.</b> Shuning uchun sizga hech qanday muammo tushmaydi.
+  Administratorga murojaat qiling: u foydalanuvchi sahifangizda bo'lim va lavozim biriktirishi kerak.
+</div>
+{{/if}}
+
+<div class="grid">
+  <div class="card stat"><b>{{stats.jami}}</b>Jami</div>
+  {{#each stats.list}}
+  <a class="card stat" href="/report_problem?status={{status}}"><b>{{soni}}</b>{{rpNom status}}</a>
+  {{/each}}
+</div>
+
+<form class="card row" method="get" action="/report_problem">
+  <div style="min-width:180px">
+    <select name="status">
+      <option value="">Barcha holatlar</option>
+      {{#each statuslar}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </div>
+  <div style="min-width:180px">
+    <select name="kategoriya">
+      <option value="">Barcha kategoriyalar</option>
+      {{#each kategoriyalar}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+    </select>
+  </div>
+  <button class="btn ghost">Saralash</button>
+</form>
+
+<div class="card scroll">
+  {{#if rows.length}}
+  <table>
+    <thead>
+      <tr>
+        <th>№</th><th>Yuborilgan</th>
+        {{#if showStudent}}<th>Talaba</th><th>Guruh / kurs</th>{{/if}}
+        <th>Bo'lim</th><th>Kategoriya</th><th>Mavzu</th><th>Holat</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each rows}}
+      <tr>
+        <td><a href="/report_problem/{{id}}">{{id}}</a></td>
+        <td>{{vaqt created_at}}</td>
+        {{#if @root.showStudent}}<td>{{student_fio}}</td><td>{{or student_guruh "—"}}{{#if student_kurs}} · {{student_kurs}}-kurs{{/if}}</td>{{/if}}
+        <td>{{bolim_nomi}}</td>
+        <td>{{kategoriya}}</td>
+        <td style="white-space:normal"><a href="/report_problem/{{id}}">{{mavzu}}</a>{{#if fayl_url}} 📎{{/if}}</td>
+        <td><span class="badge {{rpClass status}}">{{rpNom status}}</span></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Murojaatlar yo'q.</p>
+  {{/if}}
+</div>

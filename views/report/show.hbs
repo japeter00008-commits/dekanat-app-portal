@@ -1,0 +1,102 @@
+<div class="head-row">
+  <h1>Muammo №{{r.id}} <span class="badge {{rpClass r.status}}">{{rpNom r.status}}</span></h1>
+  <a class="btn ghost" href="/report_problem">← Ro'yxat</a>
+</div>
+
+{{> errors}}
+
+<div class="card">
+  <dl>
+    <dt>Mavzu</dt><dd class="wrap"><b>{{r.mavzu}}</b></dd>
+    <dt>Kategoriya</dt><dd>{{r.kategoriya}}</dd>
+    <dt>Bo'lim</dt><dd>{{r.bolim_nomi}}</dd>
+    {{#if showStudent}}
+      <dt>Talaba</dt><dd>{{r.student_fio}}</dd>
+      <dt>Guruh / kurs</dt><dd>{{or r.student_guruh "—"}}{{#if r.student_kurs}} · {{r.student_kurs}}-kurs{{/if}}</dd>
+      <dt>Telefon</dt><dd>{{or r.student_phone "—"}}</dd>
+    {{/if}}
+    <dt>Tavsif</dt><dd class="wrap">{{r.matn}}</dd>
+    {{#if r.javob_izoh}}<dt>Oxirgi javob</dt><dd class="wrap">{{r.javob_izoh}}</dd>{{/if}}
+    {{#if r.masul_fio}}<dt>Mas'ul xodim</dt><dd>{{r.masul_fio}}</dd>{{/if}}
+    <dt>Yuborilgan</dt><dd>{{vaqt r.created_at}}</dd>
+    <dt>Yangilangan</dt><dd>{{vaqt r.updated_at}}</dd>
+  </dl>
+</div>
+
+{{#if fayllar.length}}
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Ilovalar ({{fayllar.length}})</h2>
+  <div class="grid">
+    {{#each fayllar}}
+    <div>
+      {{#if isImage}}
+      <a href="/report_problem/{{@root.r.id}}/fayl/{{id}}" target="_blank" rel="noopener"><img class="preview" src="/report_problem/{{@root.r.id}}/fayl/{{id}}" alt="{{asl_nomi}}" loading="lazy"></a>
+      {{/if}}
+      <div><a href="/report_problem/{{@root.r.id}}/fayl/{{id}}" target="_blank" rel="noopener">{{asl_nomi}}</a></div>
+      <div class="muted">{{or yuklagan "—"}} · {{vaqt created_at}}</div>
+    </div>
+    {{/each}}
+  </div>
+</div>
+{{/if}}
+
+{{#if canReply}}
+<div class="card" style="border-color:var(--accent)">
+  <h2 style="margin-top:0;font-size:17px">Qo'shimcha ma'lumot so'ralgan</h2>
+  <form method="post" action="/report_problem/{{r.id}}/izoh?_csrf={{csrfToken}}" enctype="multipart/form-data">{{> csrf}}
+    <p><label for="matn">Javobingiz</label><textarea id="matn" name="matn" rows="4" maxlength="5000" required></textarea></p>
+    <p><label for="fayllar_r">Fayllar (ixtiyoriy, {{maxFiles}} tagacha)</label>
+      <input id="fayllar_r" name="fayllar" type="file" multiple accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"></p>
+    <button class="btn">Yuborish</button>
+  </form>
+</div>
+{{/if}}
+
+{{#if canRespond}}
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Javob berish</h2>
+  <form method="post" action="/report_problem/{{r.id}}/javob?_csrf={{csrfToken}}" enctype="multipart/form-data">{{> csrf}}
+    <div class="grid">
+      <div>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="">— o'zgartirmaslik —</option>
+          {{#each statuslar}}<option value="{{value}}">{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <div>
+        <label for="forward_bolim_id">Boshqa bo'limga yo'naltirish</label>
+        <select id="forward_bolim_id" name="forward_bolim_id">
+          <option value="">— yo'naltirmaslik —</option>
+          {{#each forwardBolimlar}}<option value="{{id}}">{{nomi}}</option>{{/each}}
+        </select>
+      </div>
+    </div>
+    <p><label for="izoh">Izoh / javob (rad etishda majburiy)</label><textarea id="izoh" name="izoh" rows="3" maxlength="5000"></textarea></p>
+    <p><label for="fayllar_j">Fayllar (ixtiyoriy, {{maxFiles}} tagacha)</label>
+      <input id="fayllar_j" name="fayllar" type="file" multiple accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"></p>
+    <p class="muted">Yo'naltirilganda murojaat yangi bo'limga "kutilmoqda" holatida o'tadi va sizning bo'limingizdan ko'rinmay qoladi.</p>
+    <button class="btn">Saqlash</button>
+  </form>
+</div>
+{{/if}}
+
+<div class="card scroll">
+  <h2 style="margin-top:0;font-size:17px">Javoblar tarixi</h2>
+  <table>
+    <thead><tr><th>Vaqt</th><th>Kim</th><th>O'zgarish</th><th>Izoh</th></tr></thead>
+    <tbody>
+      {{#each tarix}}
+      <tr>
+        <td>{{vaqt created_at}}</td>
+        <td>{{or kim "—"}}</td>
+        <td>
+          {{#if eski_status}}{{rpNom eski_status}} → {{/if}}<span class="badge {{rpClass yangi_status}}">{{rpNom yangi_status}}</span>
+          {{#if eski_bolim}}{{#unless (eq eski_bolim yangi_bolim)}}<br><span class="muted">{{eski_bolim}} → {{yangi_bolim}}</span>{{/unless}}{{/if}}
+        </td>
+        <td class="wrap" style="white-space:normal">{{or izoh "—"}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>

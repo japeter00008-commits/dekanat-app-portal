@@ -1,0 +1,44 @@
+<div class="head-row">
+  <h1>{{title}}</h1>
+  <div class="row">
+    <form class="inline" method="post" action="/qabul/slotlar">{{> csrf}}
+      <button class="btn ghost" title="Haftalik jadvaldan keyingi {{slotKunlar}} kun uchun bo'sh vaqtlar yaratadi">Slotlarni yaratish ({{slotKunlar}} kun)</button>
+    </form>
+    <a class="btn" href="/qabul/new">+ Yangi</a>
+  </div>
+</div>
+
+{{#if yaratildi}}<div class="card" style="border-color:var(--ok);color:var(--ok)">{{yaratildi}} ta yangi slot yaratildi.</div>{{/if}}
+<p class="muted">Haftalik jadval talabalar uchun aniq sanadagi bo'sh vaqtlarga (slotlarga) aylanadi. Slotlar talaba xodimni tanlaganda ham avtomatik yaratiladi.</p>
+
+<div class="card scroll">
+  {{#if qabullar.length}}
+  <table>
+    <thead>
+      <tr>{{#if showXodim}}<th>Xodim</th><th>Bo'lim</th>{{/if}}<th>Kun</th><th>Boshlanishi</th><th>Tugashi</th><th>Qabul (daq)</th><th>Xona</th><th>Bo'sh slot</th><th>Holat</th><th></th></tr>
+    </thead>
+    <tbody>
+      {{#each qabullar}}
+      <tr>
+        {{#if @root.showXodim}}<td>{{fio}}</td><td>{{bolim_nomi}} · {{lavozim_nomi}}</td>{{/if}}
+        <td>{{kun hafta_kuni}}</td>
+        <td>{{time start_time}}</td>
+        <td>{{time end_time}}</td>
+        <td>{{slot_min}}</td>
+        <td>{{or xona "—"}}</td>
+        <td>{{bosh_slot}}</td>
+        <td><span class="badge {{#if status}}on{{else}}off{{/if}}">{{#if status}}Faol{{else}}Faol emas{{/if}}</span></td>
+        <td>
+          <a class="btn ghost sm" href="/qabul/{{id}}/edit">Tahrirlash</a>
+          <form class="inline" method="post" action="/qabul/{{id}}/delete" onsubmit="return confirm('O\'chirilsinmi?')">{{> csrf}}
+            <button class="btn danger sm">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Hozircha qabul vaqti yo'q. Avval foydalanuvchiga bo'lim va lavozim biriktirilgan bo'lishi kerak.</p>
+  {{/if}}
+</div>

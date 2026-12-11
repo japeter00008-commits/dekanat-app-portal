@@ -1,0 +1,33 @@
+<h1>Muammo yuborish</h1>
+<p class="muted">Muammoingizni tegishli bo'limga yuboring: uni shu bo'limning xodimlari ko'rib chiqadi. {{maxFiles}} tagacha skrinshot yoki hujjat (.png, .jpg, .pdf, har biri 5 MB gacha) ilova qilishingiz mumkin.</p>
+{{> errors}}
+
+<form class="card" method="post" action="/report_problem/yangi?_csrf={{csrfToken}}" enctype="multipart/form-data">
+  {{> csrf}}
+  <div class="grid">
+    <div>
+      <label for="bolim_id">Qaysi bo'limga yuboriladi</label>
+      <select id="bolim_id" name="bolim_id" required>
+        <option value="">— tanlang —</option>
+        {{#each bolimlar}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{nomi}} ({{turiNom turi}})</option>{{/each}}
+      </select>
+    </div>
+    <div>
+      <label for="kategoriya">Kategoriya</label>
+      <select id="kategoriya" name="kategoriya" required>
+        <option value="">— tanlang —</option>
+        {{#each kategoriyalar}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+      </select>
+    </div>
+  </div>
+  <p><label for="mavzu">Mavzu</label><input id="mavzu" name="mavzu" maxlength="255" value="{{form.mavzu}}" required></p>
+  <p><label for="matn">Muammoning batafsil tavsifi</label><textarea id="matn" name="matn" rows="6" maxlength="5000" required>{{form.matn}}</textarea></p>
+  <p>
+    <label for="fayllar">Fayllar (ixtiyoriy, {{maxFiles}} tagacha)</label>
+    <input id="fayllar" name="fayllar" type="file" multiple accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf">
+  </p>
+  <div class="row">
+    <button class="btn">Yuborish</button>
+    <a class="btn ghost" href="/report_problem">Bekor qilish</a>
+  </div>
+</form>

@@ -1,0 +1,81 @@
+<h1>Xush kelibsiz, {{profil.ism}}</h1>
+
+{{#if isAdmin}}
+<div class="grid">
+  <a class="card stat" href="/users?role=student"><b>{{or soni.student 0}}</b>Talabalar</a>
+  <a class="card stat" href="/users?role=teacher"><b>{{or soni.teacher 0}}</b>O'qituvchilar</a>
+  <a class="card stat" href="/users?role=dekanat"><b>{{or soni.dekanat 0}}</b>Dekanat xodimlari</a>
+  <a class="card stat" href="/users?role=tyutor"><b>{{or soni.tyutor 0}}</b>Tyutorlar</a>
+  <a class="card stat" href="/users?role=xodim"><b>{{or soni.xodim 0}}</b>Xodimlar</a>
+</div>
+{{/if}}
+
+{{#if isStudent}}
+<div class="grid">
+  <a class="card stat" href="/murojaat/new"><b>+</b>Navbat olish</a>
+  <a class="card stat" href="/report_problem/yangi"><b>!</b>Muammo yuborish</a>
+</div>
+{{/if}}
+
+{{#if isXodim}}{{#unless xodimlar.length}}
+<div class="card" style="border-color:var(--danger)">
+  <b>Sizga hali bo'lim biriktirilmagan.</b> Shuning uchun sizga murojaat va shikoyatlar tushmaydi.
+  Administratorga murojaat qiling.
+</div>
+{{/unless}}{{/if}}
+
+{{#if murojaatSoni}}
+<div class="grid">
+  {{#if isStudent}}
+    <a class="card stat" href="/murojaat?status=yangi"><b>{{murojaatSoni.yangi}}</b>Javob kutayotgan murojaatlar</a>
+    <a class="card stat" href="/murojaat?status=tasdiqlandi"><b>{{murojaatSoni.tasdiqlandi}}</b>Tasdiqlangan (navbatdagi)</a>
+  {{else}}
+    <a class="card stat" href="/murojaat?status=yangi"><b>{{murojaatSoni.yangi}}</b>Yangi murojaatlar</a>
+    <a class="card stat" href="/murojaat?status=tasdiqlandi"><b>{{murojaatSoni.tasdiqlandi}}</b>Tasdiqlangan</a>
+  {{/if}}
+</div>
+{{/if}}
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Mening ma'lumotlarim</h2>
+  <dl>
+    <dt>F.I.O.</dt><dd>{{fio profil}}</dd>
+    <dt>Login</dt><dd>{{profil.login}}</dd>
+    <dt>Telefon</dt><dd>{{or profil.phone "—"}}</dd>
+    {{#if (eq profil.role "student")}}
+      <dt>Guruh</dt><dd>{{or profil.guruh "—"}}</dd>
+      <dt>Kurs</dt><dd>{{or profil.kurs "—"}}</dd>
+    {{/if}}
+    {{#if (eq profil.role "tyutor")}}<dt>Guruhlarim</dt><dd>{{or profil.guruhlar "—"}}</dd>{{/if}}
+    {{#if xodimlar.length}}
+      <dt>Lavozim</dt>
+      <dd>{{#each xodimlar}}{{lavozim_nomi}} · {{bolim_nomi}}{{#unless status}} (faol emas){{/unless}}{{#unless @last}}<br>{{/unless}}{{/each}}</dd>
+    {{/if}}
+  </dl>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Qabul jadvali</h2>
+  {{#if jadval.length}}
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Kun</th><th>Vaqt</th><th>F.I.O.</th><th>Lavozim</th><th>Bo'lim</th><th>Xona</th><th>Telefon</th></tr></thead>
+      <tbody>
+        {{#each jadval}}
+        <tr>
+          <td>{{kun hafta_kuni}}</td>
+          <td>{{time start_time}}–{{time end_time}}</td>
+          <td>{{fio this}}</td>
+          <td>{{lavozim_nomi}}</td>
+          <td>{{bolim_nomi}}</td>
+          <td>{{or xona "—"}}</td>
+          <td>{{or phone "—"}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Hozircha qabul vaqtlari belgilanmagan.</p>
+  {{/if}}
+</div>

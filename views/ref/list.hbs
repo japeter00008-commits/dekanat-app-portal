@@ -1,0 +1,27 @@
+<div class="head-row">
+  <h1>{{cfg.title}}</h1>
+  <a class="btn" href="{{base}}/new">+ Yangi</a>
+</div>
+
+<div class="card scroll">
+  {{#if rows.length}}
+  <table>
+    <thead><tr>{{#each cfg.columns}}<th>{{label}}</th>{{/each}}<th></th></tr></thead>
+    <tbody>
+      {{#each rows}}
+      <tr {{#if inactive}}class="muted"{{/if}}>
+        {{#each cells}}<td>{{this}}</td>{{/each}}
+        <td>
+          <a class="btn ghost sm" href="{{@root.base}}/{{id}}/edit">Tahrirlash</a>
+          <form class="inline" method="post" action="{{@root.base}}/{{id}}/delete" onsubmit="return confirm('O\'chirilsinmi?')">{{> csrf}}
+            <button class="btn danger sm">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Hozircha bo'sh.</p>
+  {{/if}}
+</div>

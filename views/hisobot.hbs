@@ -1,0 +1,32 @@
+<h1>Xizmat sifati</h1>
+<p class="muted">Talabalar bergan baholarning o'rtachasi (AVG(baho)) — har bir xodim va bo'lim bo'yicha.</p>
+
+<div class="card scroll">
+  <h2 style="margin-top:0;font-size:17px">Bo'limlar</h2>
+  <table>
+    <thead><tr><th>Bo'lim</th><th>Turi</th><th>Murojaatlar</th><th>Baholar</th><th>O'rtacha</th><th>Muammo hal bo'ldi</th></tr></thead>
+    <tbody>
+      {{#each bolimlar}}
+      <tr>
+        <td>{{nomi}}</td><td>{{turiNom turi}}</td><td>{{murojaat_soni}}</td><td>{{baho_soni}}</td>
+        <td>{{#if ortacha}}<b>★ {{ortacha}}</b>{{else}}—{{/if}}</td><td>{{hal_boldi}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+
+<div class="card scroll">
+  <h2 style="margin-top:0;font-size:17px">Xodimlar</h2>
+  <table>
+    <thead><tr><th>Xodim</th><th>Bo'lim</th><th>Lavozim</th><th>Murojaatlar</th><th>Baholar</th><th>O'rtacha</th><th>Muammo hal bo'ldi</th></tr></thead>
+    <tbody>
+      {{#each xodimlar}}
+      <tr>
+        <td>{{fio}}</td><td>{{bolim_nomi}}</td><td>{{lavozim_nomi}}</td><td>{{murojaat_soni}}</td><td>{{baho_soni}}</td>
+        <td>{{#if ortacha}}<b>★ {{ortacha}}</b>{{else}}—{{/if}}</td><td>{{hal_boldi}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,132 @@
+<h1>Navbat olish</h1>
+
+<ol class="steps">
+  <li {{#if step1}}class="now"{{/if}}>1. Bo'lim</li>
+  <li {{#if step2}}class="now"{{/if}}>2. Xodim</li>
+  <li {{#if step3}}class="now"{{/if}}>3. Format va vaqt</li>
+</ol>
+
+{{> errors}}
+
+{{#if oldingi}}
+<div class="card" style="border-color:var(--accent)">Murojaat №{{oldingi}} rad etilgan edi. Yangi murojaat unga bog'lab yaratiladi.</div>
+{{/if}}
+
+{{#if step1}}
+  <p class="muted">Qaysi bo'limga murojaat qilmoqchisiz?</p>
+  {{#if bolimlar.length}}
+  <div class="grid">
+    {{#each bolimlar}}
+    <a class="card" href="/murojaat/new?bolim={{id}}{{#if @root.oldingi}}&oldingi={{@root.oldingi}}{{/if}}">
+      <b>{{nomi}}</b><br>
+      <span class="badge">{{turiNom turi}}</span>
+      <div class="muted" style="margin-top:6px">{{xodim_soni}} ta xodim{{#if xona}} · xona {{xona}}{{/if}}</div>
+    </a>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="card"><p class="muted">Hozircha murojaat qabul qiladigan bo'lim yo'q.</p></div>
+  {{/if}}
+{{/if}}
+
+{{#if step2}}
+  <p><a href="/murojaat/new{{#if oldingi}}?oldingi={{oldingi}}{{/if}}">← Bo'limlar</a></p>
+  <h2 style="font-size:17px">{{bolim.nomi}} — kimga murojaat qilasiz?</h2>
+  {{#if xodimlar.length}}
+  <div class="grid">
+    {{#each xodimlar}}
+    <a class="card" href="/murojaat/new?bolim={{@root.bolim.id}}&xodim={{id}}{{#if @root.oldingi}}&oldingi={{@root.oldingi}}{{/if}}">
+      <b>{{fio}}</b><br>
+      <span class="muted">{{lavozim_nomi}}</span>
+      {{#if ortacha}}<div style="margin-top:6px">★ {{ortacha}}</div>{{/if}}
+    </a>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="card"><p class="muted">Bu bo'limda faol xodim yo'q.</p></div>
+  {{/if}}
+{{/if}}
+
+{{#if step3}}
+  <p><a href="/murojaat/new?bolim={{xodim.bolim_id}}{{#if oldingi}}&oldingi={{oldingi}}{{/if}}">← Xodimlar</a></p>
+  <div class="card">
+    <b>{{xodim.fio}}</b> · {{xodim.lavozim_nomi}}<br>
+    <span class="muted">{{xodim.bolim_nomi}}</span>
+  </div>
+
+  <form class="card" method="post" action="/murojaat" id="murojaat-form">{{> csrf}}
+    <input type="hidden" name="xodim_bolim_id" value="{{xodim.id}}">
+    {{#if oldingi}}<input type="hidden" name="oldingi_murojaat_id" value="{{oldingi}}">{{/if}}
+
+    <p>
+      <label for="murojaat_turi_id">Murojaat turi</label>
+      <select id="murojaat_turi_id" name="murojaat_turi_id" required>
+        <option value="">— tanlang —</option>
+        {{#each turlar}}<option value="{{id}}" data-format="{{format}}" {{#if selected}}selected{{/if}}>{{nomi}} ({{formatNom format}})</option>{{/each}}
+      </select>
+    </p>
+
+    <p>
+      <label>Format</label>
+      <label style="display:inline;color:var(--text)"><input type="radio" name="format" value="onlayn" {{#if formatOnlayn}}checked{{/if}} required> Onlayn (yozishma, vaqt tanlanmaydi)</label>
+      &nbsp;
+      <label style="display:inline;color:var(--text)"><input type="radio" name="format" value="offlayn" {{#if formatOflayn}}checked{{/if}}> Offlayn (qabulga kelaman)</label>
+    </p>
+
+    <div id="slots-box" hidden>
+      <label>Bo'sh vaqtni tanlang</label>
+      {{#if hasSlots}}
+        {{#each kunlar}}
+        <div style="margin:8px 0 4px"><b>{{sanaKun date}}</b></div>
+        <div class="slots">
+          {{#each items}}
+          <label><input type="radio" name="slot_id" value="{{id}}" {{#if checked}}checked{{/if}}> {{time boshlanish}}–{{time tugash}}{{#if xona}} · xona {{xona}}{{/if}}</label>
+          {{/each}}
+        </div>
+        {{/each}}
+      {{else}}
+        <p class="muted">Yaqin kunlarga bo'sh vaqt yo'q. Onlayn murojaat qiling yoki keyinroq urinib ko'ring.</p>
+      {{/if}}
+    </div>
+
+    <p>
+      <label for="mavzu">Murojaat mavzusi</label>
+      <textarea id="mavzu" name="mavzu" rows="4" maxlength="2000" required>{{form.mavzu}}</textarea>
+    </p>
+
+    <div class="row">
+      <button class="btn">Navbat olish</button>
+      <a class="btn ghost" href="/murojaat">Bekor qilish</a>
+    </div>
+  </form>
+
+  <script>
+    // Tanlangan turga qarab format, formatga qarab vaqt tanlash bloki ko'rsatiladi
+    (function () {
+      var tur = document.getElementById('murojaat_turi_id');
+      var radios = document.querySelectorAll('input[name=format]');
+      var box = document.getElementById('slots-box');
+      var slotInputs = box.querySelectorAll('input[name=slot_id]');
+      function sync() {
+        var opt = tur.options[tur.selectedIndex];
+        var allowed = opt && opt.dataset.format ? opt.dataset.format : 'ikkalasi';
+        var chosen = '';
+        radios.forEach(function (r) {
+          var ok = allowed === 'ikkalasi' || allowed === r.value;
+          r.disabled = !ok;
+          if (!ok && r.checked) r.checked = false;
+          if (r.checked) chosen = r.value;
+        });
+        if (!chosen && allowed !== 'ikkalasi') {
+          radios.forEach(function (r) { if (r.value === allowed) { r.checked = true; chosen = r.value; } });
+        }
+        var show = chosen === 'offlayn';
+        box.hidden = !show;
+        slotInputs.forEach(function (i) { i.disabled = !show; i.required = show; });
+      }
+      tur.addEventListener('change', sync);
+      radios.forEach(function (r) { r.addEventListener('change', sync); });
+      sync();
+    })();
+  </script>
+{{/if}}

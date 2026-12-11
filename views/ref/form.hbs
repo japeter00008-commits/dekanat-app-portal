@@ -1,0 +1,27 @@
+<h1>{{title}}</h1>
+{{> errors}}
+
+<form class="card" method="post" action="{{#if isNew}}{{base}}{{else}}{{base}}/{{id}}{{/if}}">{{> csrf}}
+  <div class="grid">
+    {{#each fields}}
+    {{#if (eq type "checkbox")}}
+    <div><label style="display:inline"><input type="checkbox" name="{{name}}" {{#if checked}}checked{{/if}}> {{label}}</label></div>
+    {{else}}
+    <div>
+      <label for="f_{{name}}">{{label}}</label>
+      {{#if (eq type "select")}}
+      <select id="f_{{name}}" name="{{name}}" {{#if required}}required{{/if}}>
+        {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+      {{else}}
+      <input id="f_{{name}}" name="{{name}}" type="{{type}}" value="{{value}}" {{#if required}}required{{/if}}>
+      {{/if}}
+    </div>
+    {{/if}}
+    {{/each}}
+  </div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn">Saqlash</button>
+    <a class="btn ghost" href="{{base}}">Bekor qilish</a>
+  </div>
+</form>

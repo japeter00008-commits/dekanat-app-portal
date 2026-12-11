@@ -1,0 +1,110 @@
+<div class="row" style="justify-content:space-between; margin-bottom:16px">
+  <h1 style="margin:0">{{fio user}}</h1>
+  <div class="row">
+    <a class="btn ghost" href="/users">← Ro'yxat</a>
+    <a class="btn" href="/users/{{user.id}}/edit">Tahrirlash</a>
+  </div>
+</div>
+
+{{> errors}}
+
+<div class="card">
+  <dl>
+    <dt>ID</dt><dd>{{user.id}}</dd>
+    <dt>Login</dt><dd>{{user.login}}</dd>
+    <dt>Rol</dt><dd><span class="badge">{{rol user.role}}</span></dd>
+    <dt>Telefon</dt><dd>{{or user.phone "—"}}</dd>
+    <dt>Holat</dt><dd><span class="badge {{#if user.status}}on{{else}}off{{/if}}">{{#if user.status}}Faol{{else}}Bloklangan{{/if}}</span></dd>
+    <dt>Telegram ID</dt><dd>{{or user.tg_user "—"}}</dd>
+    {{#if (eq user.role "student")}}
+      <dt>Guruh</dt><dd>{{or user.guruh "—"}}</dd>
+      <dt>Kurs</dt><dd>{{or user.kurs "—"}}</dd>
+    {{/if}}
+    {{#if (eq user.role "tyutor")}}<dt>Guruhlar</dt><dd>{{or user.guruhlar "—"}}</dd>{{/if}}
+    <dt>Yaratilgan</dt><dd>{{sana user.created_at}}</dd>
+    <dt>Yangilangan</dt><dd>{{sana user.updated_at}}</dd>
+  </dl>
+</div>
+
+{{#if isXodim}}
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Bo'limlar va lavozimlar</h2>
+  {{#if xodimlar.length}}
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Bo'lim</th><th>Lavozim</th><th>Asosiy</th><th>Holat</th><th></th></tr></thead>
+      <tbody>
+        {{#each xodimlar}}
+        <tr>
+          <td>{{bolim_nomi}} <span class="muted">({{turiNom bolim_turi}})</span></td>
+          <td>{{lavozim_nomi}}</td>
+          <td>{{#if asosiy}}<span class="badge info">Asosiy</span>{{else}}
+            <form class="inline" method="post" action="/users/{{@root.user.id}}/bolim/{{id}}/asosiy">{{> csrf}}<button class="btn ghost sm">Asosiy qilish</button></form>{{/if}}</td>
+          <td>
+            <form class="inline" method="post" action="/users/{{@root.user.id}}/bolim/{{id}}/status">{{> csrf}}
+              <button class="badge {{#if status}}on{{else}}off{{/if}}" style="border:0;cursor:pointer" title="Holatni almashtirish">{{#if status}}Faol{{else}}Faol emas{{/if}}</button>
+            </form>
+          </td>
+          <td>
+            <form class="inline" method="post" action="/users/{{@root.user.id}}/bolim/{{id}}/delete" onsubmit="return confirm('Biriktirish olib tashlansinmi?')">{{> csrf}}
+              <button class="btn danger sm">Olib tashlash</button>
+            </form>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Hali bo'lim biriktirilmagan. Bo'limsiz xodimga talabalar murojaat qila olmaydi.</p>
+  {{/if}}
+
+  <form method="post" action="/users/{{user.id}}/bolim" style="margin-top:16px">{{> csrf}}
+    <div class="grid">
+      <div>
+        <label for="bolim_id">Bo'lim</label>
+        <select id="bolim_id" name="bolim_id" required>
+          <option value="">— tanlang —</option>
+          {{#each bolimOptions}}<option value="{{id}}">{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <div>
+        <label for="lavozim_id">Lavozim</label>
+        <select id="lavozim_id" name="lavozim_id" required>
+          <option value="">— tanlang —</option>
+          {{#each lavozimOptions}}<option value="{{id}}">{{label}}</option>{{/each}}
+        </select>
+      </div>
+    </div>
+    <p><label style="display:inline"><input type="checkbox" name="asosiy"> Asosiy lavozim</label></p>
+    <button class="btn">Biriktirish</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="head-row" style="margin-bottom:0">
+    <h2 style="margin:0;font-size:17px">Qabul vaqtlari</h2>
+    <a class="btn ghost sm" href="/qabul/new">+ Qabul vaqti</a>
+  </div>
+  {{#if qabullar.length}}
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Kun</th><th>Vaqt</th><th>Slot</th><th>Xona</th><th>Holat</th></tr></thead>
+      <tbody>
+        {{#each qabullar}}
+        <tr>
+          <td>{{kun hafta_kuni}}</td>
+          <td>{{time start_time}}–{{time end_time}}</td>
+          <td>{{slot_min}} daq</td>
+          <td>{{or xona "—"}}</td>
+          <td><span class="badge {{#if status}}on{{else}}off{{/if}}">{{#if status}}Faol{{else}}Faol emas{{/if}}</span></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Qabul vaqti kiritilmagan.</p>
+  {{/if}}
+</div>
+{{/if}}

@@ -1,0 +1,24 @@
+<h1>Audit jurnali</h1>
+<p class="muted">Muhim harakatlar: muammo yaratish, status o'zgartirish, yo'naltirish, foydalanuvchilarni boshqarish. Oxirgi 200 ta yozuv.</p>
+
+<div class="card scroll">
+  {{#if items.length}}
+  <table>
+    <thead><tr><th>Vaqt</th><th>Kim</th><th>Harakat</th><th>Obyekt</th><th>Tafsilot</th><th>IP</th></tr></thead>
+    <tbody>
+      {{#each items}}
+      <tr>
+        <td>{{vaqt created_at}}</td>
+        <td>{{or kim "—"}}</td>
+        <td><span class="badge info">{{action}}</span></td>
+        <td>{{#if entity}}{{entity}} №{{entity_id}}{{else}}—{{/if}}</td>
+        <td style="white-space:normal">{{or details "—"}}</td>
+        <td>{{or ip "—"}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted" style="margin:0">Jurnal bo'sh.</p>
+  {{/if}}
+</div>

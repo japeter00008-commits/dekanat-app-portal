@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · Student Portal</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --text:#1d2430; --muted:#6b7480; --accent:#2f5bd8; --danger:#c0392b; --ok:#1e8e5a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+    header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+    header a { color:var(--text); text-decoration:none; font-weight:500; }
+    header .brand { font-weight:700; color:var(--accent); }
+    header .spacer { flex:1; }
+    main { max-width:1100px; margin:24px auto; padding:0 16px; }
+    h1 { font-size:22px; margin:0 0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { color:var(--muted); font-weight:600; font-size:13px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+    input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff; }
+    textarea { resize:vertical; }
+    input[type=checkbox], input[type=radio] { width:auto; }
+    .btn { display:inline-block; padding:8px 14px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:6px; text-decoration:none; font:inherit; cursor:pointer; }
+    .btn.ghost { background:transparent; color:var(--accent); }
+    .btn.danger { background:transparent; border-color:var(--danger); color:var(--danger); }
+    .btn.sm { padding:4px 10px; font-size:13px; }
+    form.inline { display:inline; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; background:#eef1f6; }
+    .badge.on { background:#e3f5ec; color:var(--ok); }
+    .badge.off { background:#fbe9e7; color:var(--danger); }
+    .badge.info { background:#e8eefc; color:var(--accent); }
+    .badge.warn { background:#fff4dc; color:#9a6700; }
+    .badge.muted { background:#eef1f6; color:var(--muted); }
+    a.card { display:block; text-decoration:none; color:inherit; }
+    a.card:hover { border-color:var(--accent); }
+    .steps { display:flex; gap:8px; margin:0 0 16px; padding:0; list-style:none; flex-wrap:wrap; }
+    .steps li { padding:4px 12px; border-radius:99px; background:#eef1f6; color:var(--muted); font-size:13px; }
+    .steps li.now { background:var(--accent); color:#fff; }
+    .slots { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .slots label { display:inline-flex; gap:6px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:6px; margin:0; color:var(--text); cursor:pointer; }
+    .msg { padding:8px 12px; border-radius:8px; background:#eef1f6; margin-bottom:8px; max-width:640px; }
+    .msg.mine { background:#e8eefc; margin-left:auto; }
+    .msg small { color:var(--muted); display:block; }
+    .unread { background:#f3f7ff; }
+    .wrap { white-space:pre-wrap; word-break:break-word; }
+    img.preview { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+    .head-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+    .head-row h1 { margin:0; }
+
+    /* Mobil: 390px va undan keng ekranlar uchun moslashuv */
+    @media (max-width: 640px) {
+      body { font-size:16px; }
+      header { padding:10px 12px; gap:6px 14px; }
+      header .spacer { display:none; }
+      main { margin:14px auto; padding:0 12px; }
+      h1 { font-size:20px; }
+      .card { padding:12px; }
+      .grid { grid-template-columns:1fr; }
+      dl { grid-template-columns:1fr; gap:2px 0; }
+      dt { margin-top:8px; font-size:13px; }
+      .btn { padding:10px 14px; }
+      .btn.sm { padding:8px 12px; }
+      input, select, textarea { font-size:16px; padding:10px; } /* iOS'da avtomatik zoom bo'lmasligi uchun */
+      .head-row .btn, .head-row form { width:100%; }
+      .head-row .btn { text-align:center; }
+      .msg { max-width:100%; }
+    }
+    .errors { background:#fbe9e7; border:1px solid #f1c4bd; color:var(--danger); border-radius:6px; padding:10px 14px; margin-bottom:16px; }
+    .errors ul { margin:0; padding-left:18px; }
+    .muted { color:var(--muted); }
+    .stat b { display:block; font-size:26px; }
+    dl { display:grid; grid-template-columns:160px 1fr; gap:6px 12px; margin:0; }
+    dt { color:var(--muted); } dd { margin:0; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  {{#if me}}
+  <header>
+    <a class="brand" href="/">Student Portal</a>
+    {{#if isStudent}}
+      <a href="/murojaat/new">Navbat olish</a>
+      <a href="/murojaat">Murojaatlarim</a>
+      <a href="/report_problem/yangi">Muammo yuborish</a>
+      <a href="/report_problem">Muammolarim</a>
+    {{/if}}
+    {{#if isXodim}}
+      <a href="/murojaat">Kelgan murojaatlar</a>
+      <a href="/report_problem">Muammolar</a>
+    {{/if}}
+    {{#if isAdmin}}
+      <a href="/murojaat">Murojaatlar</a>
+      <a href="/report_problem">Muammolar</a>
+    {{/if}}
+    {{#if isAdmin}}
+      <a href="/users">Foydalanuvchilar</a>
+      <a href="/bolimlar">Bo'limlar</a>
+      <a href="/lavozimlar">Lavozimlar</a>
+      <a href="/murojaat-turlari">Murojaat turlari</a>
+      <a href="/qabul">Qabul vaqtlari</a>
+      <a href="/hisobot">Hisobot</a>
+    {{else}}
+      {{#if isXodim}}<a href="/qabul">Qabul vaqtlarim</a>{{/if}}
+    {{/if}}
+    {{#if isAdmin}}<a href="/audit">Audit</a>{{/if}}
+    <span class="spacer"></span>
+    <a href="/bildirishnomalar">Bildirishnomalar{{#if unread}} <span class="badge off">{{unread}}</span>{{/if}}</a>
+    <span class="muted">{{me.familiya}} {{me.ism}} · {{rol me.role}}</span>
+    <form class="inline" method="post" action="/logout">{{> csrf}}<button class="btn ghost sm">Chiqish</button></form>
+  </header>
+  {{/if}}
+  <main>
+    {{{body}}}
+  </main>
+</body>
+</html>

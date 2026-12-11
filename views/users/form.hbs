@@ -1,0 +1,73 @@
+<h1>{{title}}</h1>
+{{> errors}}
+
+<form class="card" method="post" action="{{#if isNew}}/users{{else}}/users/{{user.id}}{{/if}}">{{> csrf}}
+  <div class="grid">
+    <div><label for="familiya">Familiya</label><input id="familiya" name="familiya" value="{{user.familiya}}" required></div>
+    <div><label for="ism">Ism</label><input id="ism" name="ism" value="{{user.ism}}" required></div>
+    <div><label for="ochestva">Otasining ismi</label><input id="ochestva" name="ochestva" value="{{user.ochestva}}"></div>
+    <div><label for="phone">Telefon</label><input id="phone" name="phone" value="{{user.phone}}" placeholder="+998901234567"></div>
+    <div><label for="login">Login</label><input id="login" name="login" value="{{user.login}}" required autocomplete="off"></div>
+    <div>
+      <label for="parol">Parol {{#unless isNew}}(o'zgartirmaslik uchun bo'sh qoldiring){{/unless}}</label>
+      <input id="parol" name="parol" type="password" minlength="6" autocomplete="new-password" {{#if isNew}}required{{/if}}>
+    </div>
+    <div>
+      <label for="role">Rol</label>
+      <select id="role" name="role">
+        {{#each roles}}<option value="{{this}}" {{#if (eq this ../user.role)}}selected{{/if}}>{{rol this}}</option>{{/each}}
+      </select>
+    </div>
+    <div data-for="student teacher dekanat"><label for="tg_user">Telegram ID</label>
+      <input id="tg_user" name="tg_user" inputmode="numeric" value="{{user.tg_user}}"></div>
+
+    {{! student_info }}
+    <div data-for="student"><label for="guruh">Guruh</label><input id="guruh" name="guruh" value="{{user.guruh}}"></div>
+    <div data-for="student"><label for="kurs">Kurs</label><input id="kurs" name="kurs" type="number" min="1" max="6" value="{{user.kurs}}"></div>
+
+    {{! tyutor_guruh }}
+    <div data-for="tyutor"><label for="guruhlar">Biriktirilgan guruhlar (vergul bilan)</label>
+      <input id="guruhlar" name="guruhlar" value="{{user.guruhlar}}" placeholder="101-guruh, 102-guruh"></div>
+
+    {{! xodim_bolim: xodim qaysi bo'limda ishlasa, o'sha bo'limga tushgan murojaatlarni ko'radi }}
+    <div data-for="teacher dekanat tyutor xodim">
+      <label for="bolim_id">Bo'lim {{#unless isNew}}(yangi biriktirish uchun){{/unless}}</label>
+      <select id="bolim_id" name="bolim_id" {{#if isNew}}required{{/if}}>
+        <option value="">— tanlang —</option>
+        {{#each bolimOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+    <div data-for="teacher dekanat tyutor xodim">
+      <label for="lavozim_id">Lavozim {{#unless isNew}}(yangi biriktirish uchun){{/unless}}</label>
+      <select id="lavozim_id" name="lavozim_id" {{#if isNew}}required{{/if}}>
+        <option value="">— tanlang —</option>
+        {{#each lavozimOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+  </div>
+  <p class="muted">Xodim faqat o'ziga biriktirilgan bo'limga yuborilgan murojaat va shikoyatlarni ko'radi. Lavozim turi bo'lim turiga mos bo'lishi kerak (masalan, "Dekanat" bo'limiga "Dekan").</p>
+
+  <p><label style="display:inline"><input type="checkbox" name="status" {{#if user.status}}checked{{/if}}> Faol</label></p>
+
+  <div class="row">
+    <button class="btn">Saqlash</button>
+    <a class="btn ghost" href="{{#if isNew}}/users{{else}}/users/{{user.id}}{{/if}}">Bekor qilish</a>
+  </div>
+</form>
+
+<script>
+  // Tanlangan rolga mos maydonlarni ko'rsatadi; yashirin maydonlar serverga yuborilmaydi
+  (function () {
+    var role = document.getElementById('role');
+    function sync() {
+      document.querySelectorAll('[data-for]').forEach(function (el) {
+        var show = el.dataset.for.split(' ').indexOf(role.value) !== -1;
+        el.hidden = !show;
+        var inputs = el.matches('input,select') ? [el] : el.querySelectorAll('input,select');
+        inputs.forEach(function (i) { i.disabled = !show; });
+      });
+    }
+    role.addEventListener('change', sync);
+    sync();
+  })();
+</script>

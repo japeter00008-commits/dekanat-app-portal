@@ -1,0 +1,137 @@
+<div class="head-row">
+  <h1>Murojaat №{{m.id}} <span class="badge {{holatClass m.status}}">{{holatNom m.status}}</span></h1>
+  <a class="btn ghost" href="/murojaat">← Ro'yxat</a>
+</div>
+
+<div class="card">
+  <dl>
+    <dt>Bo'lim</dt><dd>{{m.bolim_nomi}}</dd>
+    <dt>Xodim</dt><dd>{{m.xodim_fio}} <span class="muted">· {{m.lavozim_nomi}}</span></dd>
+    {{#if showStudent}}
+      <dt>Talaba</dt><dd>{{m.student_fio}}{{#if m.student_guruh}} <span class="muted">· {{m.student_guruh}}{{#if m.student_kurs}}, {{m.student_kurs}}-kurs{{/if}}</span>{{/if}}</dd>
+      <dt>Telefon</dt><dd>{{or m.student_phone "—"}}</dd>
+    {{/if}}
+    <dt>Murojaat turi</dt><dd>{{m.tur_nomi}}</dd>
+    <dt>Format</dt><dd>{{formatNom m.format}}</dd>
+    {{#if m.slot_sana}}
+      <dt>Qabul vaqti</dt><dd>{{sanaKun m.slot_sana}}, {{time m.slot_boshlanish}}–{{time m.slot_tugash}}{{#if m.xona}} · xona {{m.xona}}{{/if}}</dd>
+    {{/if}}
+    <dt>Navbat raqami</dt><dd>{{or m.navbat_raqami "—"}}</dd>
+    <dt>Mavzu</dt><dd class="wrap">{{m.mavzu}}</dd>
+    {{#if m.rad_sababi}}<dt>Rad etish sababi</dt><dd class="wrap">{{m.rad_sababi}}</dd>{{/if}}
+    {{#if m.oldingi_murojaat_id}}<dt>Oldingi murojaat</dt><dd><a href="/murojaat/{{m.oldingi_murojaat_id}}">№{{m.oldingi_murojaat_id}}</a> (rad etilgan edi)</dd>{{/if}}
+    <dt>Yaratilgan</dt><dd>{{vaqt m.created_at}}</dd>
+    <dt>Yangilangan</dt><dd>{{vaqt m.updated_at}}</dd>
+  </dl>
+</div>
+
+{{#if canRequeue}}
+<div class="card" style="border-color:var(--danger)">
+  <p style="margin-top:0">Murojaatingiz rad etildi. Yangi navbat olishingiz mumkin.</p>
+  <div class="row">
+    <a class="btn" href="/murojaat/new?bolim={{m.bolim_id}}&xodim={{m.xodim_bolim_id}}&oldingi={{m.id}}">Qayta navbat olish</a>
+    <a class="btn ghost" href="/murojaat/new?bolim={{m.bolim_id}}&oldingi={{m.id}}">Boshqa xodimni tanlash</a>
+  </div>
+</div>
+{{/if}}
+
+{{#if (isIn true canConfirm canFinish canReject canNoShow canCancel)}}
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Amallar</h2>
+  <div class="row">
+    {{#if canConfirm}}
+    <form class="inline" method="post" action="/murojaat/{{m.id}}/status">{{> csrf}}<input type="hidden" name="holat" value="tasdiqlandi"><button class="btn">Tasdiqlash</button></form>
+    {{/if}}
+    {{#if canFinish}}
+    <form class="inline" method="post" action="/murojaat/{{m.id}}/status">{{> csrf}}<input type="hidden" name="holat" value="bajarildi"><button class="btn">Bajarildi</button></form>
+    {{/if}}
+    {{#if canNoShow}}
+    <form class="inline" method="post" action="/murojaat/{{m.id}}/status" onsubmit="return confirm('Talaba kelmadi deb belgilansinmi?')">{{> csrf}}<input type="hidden" name="holat" value="kelmadi"><button class="btn ghost">Kelmadi</button></form>
+    {{/if}}
+    {{#if canCancel}}
+    <form class="inline" method="post" action="/murojaat/{{m.id}}/status" onsubmit="return confirm('Murojaat bekor qilinsinmi?')">{{> csrf}}<input type="hidden" name="holat" value="bekor_qilindi"><button class="btn danger">Bekor qilish</button></form>
+    {{/if}}
+  </div>
+  {{#if canReject}}
+  <form method="post" action="/murojaat/{{m.id}}/status" style="margin-top:16px" onsubmit="return confirm('Murojaat rad etilsinmi? Qabul vaqti yopiladi.')">{{> csrf}}
+    <input type="hidden" name="holat" value="rad_etildi">
+    <label for="sabab">Rad etish sababi (majburiy)</label>
+    <textarea id="sabab" name="sabab" rows="2" required></textarea>
+    <p class="muted" style="margin:6px 0 10px">Talabaga bildirishnoma boradi va qayta navbat olish taklif qilinadi. Offlayn bo'lsa, qabul vaqti yopiladi.</p>
+    <button class="btn danger">Rad etish</button>
+  </form>
+  {{/if}}
+</div>
+{{/if}}
+
+{{#if canFeedback}}
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Xizmatni baholang</h2>
+  <form method="post" action="/murojaat/{{m.id}}/fikr">{{> csrf}}
+    <div class="grid">
+      <div>
+        <label for="baho">Baho</label>
+        <select id="baho" name="baho" required>
+          <option value="">— tanlang —</option>
+          <option value="5">5 — a'lo</option><option value="4">4 — yaxshi</option><option value="3">3 — o'rtacha</option>
+          <option value="2">2 — yomon</option><option value="1">1 — juda yomon</option>
+        </select>
+      </div>
+    </div>
+    <p><label style="display:inline"><input type="checkbox" name="muammo_hal_boldi"> Muammom hal bo'ldi</label></p>
+    <p><label for="izoh">Izoh</label><textarea id="izoh" name="izoh" rows="2"></textarea></p>
+    <button class="btn">Yuborish</button>
+  </form>
+</div>
+{{/if}}
+
+{{#if fikr}}
+<div class="card">
+  <h2 style="margin-top:0;font-size:17px">Baho</h2>
+  <p style="margin:0"><b style="font-size:20px">{{stars fikr.baho}}</b> <span class="muted">{{fikr.baho}}/5 · {{#if fikr.muammo_hal_boldi}}muammo hal bo'ldi{{else}}muammo hal bo'lmadi{{/if}}</span></p>
+  {{#if fikr.izoh}}<p class="wrap" style="margin-bottom:0">{{fikr.izoh}}</p>{{/if}}
+</div>
+{{/if}}
+
+{{#if (eq m.format "onlayn")}}
+<div class="card" id="yozishma">
+  <h2 style="margin-top:0;font-size:17px">Yozishma</h2>
+  {{#if xabarlar.length}}
+    {{#each xabarlar}}
+    <div class="msg {{#if mine}}mine{{/if}}">
+      <small>{{kim}} · {{vaqt created_at}}</small>
+      <span class="wrap">{{matn}}</span>
+      {{#if fayl_url}}<br><a href="{{fayl_url}}" target="_blank" rel="noopener noreferrer">Fayl</a>{{/if}}
+    </div>
+    {{/each}}
+  {{else}}
+    <p class="muted">Hali xabar yo'q.</p>
+  {{/if}}
+  {{#if canMessage}}
+  <form method="post" action="/murojaat/{{m.id}}/xabar" style="margin-top:12px">{{> csrf}}
+    <p><label for="matn">Xabar</label><textarea id="matn" name="matn" rows="3" required></textarea></p>
+    <p><label for="fayl_url">Fayl havolasi (ixtiyoriy)</label><input id="fayl_url" name="fayl_url" type="url" placeholder="https://..."></p>
+    <button class="btn">Yuborish</button>
+  </form>
+  {{else}}
+  <p class="muted" style="margin-bottom:0">Yozishma yopilgan.</p>
+  {{/if}}
+</div>
+{{/if}}
+
+<div class="card scroll">
+  <h2 style="margin-top:0;font-size:17px">Holat tarixi</h2>
+  <table>
+    <thead><tr><th>Vaqt</th><th>O'zgarish</th><th>Kim</th><th>Sabab</th></tr></thead>
+    <tbody>
+      {{#each tarix}}
+      <tr>
+        <td>{{vaqt created_at}}</td>
+        <td>{{#if eski_status}}{{holatNom eski_status}} → {{/if}}<span class="badge {{holatClass yangi_status}}">{{holatNom yangi_status}}</span></td>
+        <td>{{or kim "—"}}</td>
+        <td style="white-space:normal">{{or sabab "—"}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>

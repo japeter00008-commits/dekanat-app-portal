@@ -1,0 +1,30 @@
+<h1>{{#if isNew}}Yangi qabul vaqti{{else}}Qabul vaqtini tahrirlash{{/if}}</h1>
+{{> errors}}
+
+<form class="card" method="post" action="{{#if isNew}}/qabul{{else}}/qabul/{{item.id}}{{/if}}">{{> csrf}}
+  <div class="grid">
+    <div style="grid-column:1/-1">
+      <label for="xodim_bolim_id">Xodim (bo'lim va lavozim)</label>
+      <select id="xodim_bolim_id" name="xodim_bolim_id" required>
+        <option value="">— tanlang —</option>
+        {{#each xodimlar}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+    <div>
+      <label for="hafta_kuni">Hafta kuni</label>
+      <select id="hafta_kuni" name="hafta_kuni" required>
+        <option value="">— tanlang —</option>
+        {{#each kunlar}}<option value="{{id}}" {{#if (eq id ../item.hafta_kuni)}}selected{{/if}}>{{nom}}</option>{{/each}}
+      </select>
+    </div>
+    <div><label for="start_time">Boshlanishi</label><input id="start_time" name="start_time" type="time" value="{{item.start_time}}" required></div>
+    <div><label for="end_time">Tugashi</label><input id="end_time" name="end_time" type="time" value="{{item.end_time}}" required></div>
+    <div><label for="slot_min">Bitta qabul davomiyligi (daqiqa)</label><input id="slot_min" name="slot_min" type="number" min="5" max="240" value="{{item.slot_min}}" required></div>
+    <div><label for="xona">Xona</label><input id="xona" name="xona" value="{{item.xona}}" placeholder="Masalan: 214"></div>
+  </div>
+  <p><label style="display:inline"><input type="checkbox" name="status" {{#if item.status}}checked{{/if}}> Faol</label></p>
+  <div class="row">
+    <button class="btn">Saqlash</button>
+    <a class="btn ghost" href="/qabul">Bekor qilish</a>
+  </div>
+</form>

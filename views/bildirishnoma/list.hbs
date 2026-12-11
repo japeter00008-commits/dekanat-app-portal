@@ -1,0 +1,19 @@
+<div class="head-row">
+  <h1>Bildirishnomalar</h1>
+  <form class="inline" method="post" action="/bildirishnomalar/oqildi">{{> csrf}}<button class="btn ghost">Hammasini o'qilgan qilish</button></form>
+</div>
+
+<div class="card">
+  {{#if items.length}}
+    {{#each items}}
+    <form method="post" action="/bildirishnomalar/{{id}}/och" style="margin:0">{{> csrf}}
+      <button class="row {{#unless oqildi}}unread{{/unless}}" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;cursor:pointer;font:inherit;color:inherit;justify-content:space-between">
+        <span>{{#unless oqildi}}<b>{{matn}}</b>{{else}}{{matn}}{{/unless}}</span>
+        <span class="muted">{{vaqt created_at}}</span>
+      </button>
+    </form>
+    {{/each}}
+  {{else}}
+  <p class="muted" style="margin:0">Bildirishnomalar yo'q.</p>
+  {{/if}}
+</div>
